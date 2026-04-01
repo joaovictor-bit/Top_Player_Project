@@ -30,6 +30,15 @@ export async function buscarUsuariosPorEmail(email) {
     return resultado[0];
 }
 
+export async function editarUsuario(id, { nome, email }) {
+    const [resultado] = await conexao.query(
+        "UPDATE usuarios SET nome = ?, email = ? WHERE id = ?",
+        [nome, email, id]
+    );
+
+    return resultado;
+}
+
 export async function deletarUsuarios(id) {
     const [resultado] = await conexao.query(
         "DELETE FROM usuarios WHERE id = ?",

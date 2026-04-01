@@ -44,13 +44,21 @@ export async function criar(req, res) {
 
         const id = await jogoModels.criarJogo({ nome, genero });
 
-        res.status(201).json({
+        return res.status(201).json({
             msg: "Jogo criado com sucesso",
-            id: id
+            id
         });
+
     } catch (error) {
+        if (error.code === 'ER_DUP_ENTRY') {
+            return res.status(400).json({
+                msg: "Jogo já cadastrado"
+            });
+        }
+
         console.error("Erro ao criar jogo:", error);
-        res.status(500).json({
+
+        return res.status(500).json({
             msg: "Erro ao criar jogo",
             error: error.message
         });

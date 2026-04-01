@@ -13,11 +13,12 @@ export async function buscarJogos(id) {
     return resultado
 }
 
-export async function criarJogo({nome,genero}) {
+export async function criarJogo({ nome, genero }) {
     const [resultado] = await conexao.query(
         "INSERT INTO jogos (nome, genero) VALUES (?, ?)",
         [nome, genero]
-    )
+    );
+
     return resultado.insertId;
 }
 

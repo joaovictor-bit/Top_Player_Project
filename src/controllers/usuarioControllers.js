@@ -10,17 +10,53 @@ export async function listar(req, res) {
     }
 }
 
-export async function buscarPorId(req, res) {
+export async function buscarPorId(id) {
     try {
-        const usuario = await usuarioModels.buscarPorId(req.params.id);
+        const [resultado] = await conexao.query(
+            "SELECT id, nome, email, criado_em FROM usuarios WHERE id = ?",
+            [id]
+        );
 
-        if (!usuario) {
-            return res.status(404).json({ msg: "Usuário não encontrado" });
+        return resultado.length ? resultado[0] : null;
+
+    } catch (error) {
+        throw new Error("Erro ao buscar usuário: " + error.message);
+    }
+}
+
+export async function editar(req, res) {
+    try {
+        const { id } = req.params;
+        const { nome, email } = req.body;
+
+        // validação básica
+        if (!nome || !email) {
+            return res.status(400).json({
+                msg: "nome e email são obrigatórios"
+            });
         }
 
-        res.json(usuario);
+        // verifica se o usuário existe
+        const usuario = await usuarioModels.buscarPorId(id);
+
+        if (!usuario) {
+            return res.status(404).json({
+                msg: "Usuário não encontrado"
+            });
+        }
+
+        // atualiza
+        await usuarioModels.editarUsuario(id, { nome, email });
+
+        return res.status(200).json({
+            msg: "Usuário atualizado com sucesso"
+        });
+
     } catch (error) {
-        res.status(500).json({ msg: "Erro ao buscar usuário", error: error.message });
+        return res.status(500).json({
+            msg: "Erro ao atualizar usuário",
+            error: error.message
+        });
     }
 }
 
@@ -91,16 +127,27 @@ export async function login(req, res) {
 
 export async function deletar(req, res) {
     try {
-        const usuario = await usuarioModels.buscarPorId(req.params.id);
+        const { id } = req.params;
 
-        if (!usuario) {
-            return res.status(404).json({ msg: "Usuário não encontrado" });
+        const usuario = await usuarioModels.buscarPorId(id);
+
+        // 🔥 ESSA LINHA GARANTE FUNCIONAMENTO
+        if (!usuario || (Array.isArray(usuario) && usuario.length === 0)) {
+            return res.status(404).json({
+                msg: "Usuário não encontrado"
+            });
         }
 
-        await usuarioModels.deletarUsuarios(req.params.id);
+        await usuarioModels.deletarUsuarios(id);
 
-        res.status(200).json({ msg: "Usuário deletado com sucesso" });
+        return res.status(200).json({
+            msg: "Usuário deletado com sucesso"
+        });
+
     } catch (error) {
-        res.status(500).json({ msg: "Erro ao deletar usuário", error: error.message });
+        return res.status(500).json({
+            msg: "Erro ao deletar usuário",
+            error: error.message
+        });
     }
 }
